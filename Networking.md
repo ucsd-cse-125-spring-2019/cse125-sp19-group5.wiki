@@ -1,3 +1,67 @@
+# Sending Data
+## `NetMessage`
+`NetMessage` is an enum in the Shared project. This is used to give a name to a message being sent over the network. Each message that gets sent needs one. The name is used so handlers can be set up for certain messages.
+
+So when setting up a new type of message, we just need to add a new entry to the enum. For example:
+```c++
+// Shared/Networking/NetMessage.h
+enum NetMessage {
+    ...
+    TEST_MESSAGE
+}
+```
+
+## `NetBuffer`
+To actually send data, the data needs to be stored in a `NetBuffer`. The `NetBuffer` class is responsible for packing the data into an array of bytes which can be sent over the network and adding creating a header so the data can be read later.
+
+To write stuff into a buffer, we first need an instance of `NetBuffer`:
+```c++
+NetBuffer buffer(NetMessage::TEST_MESSAGE);
+```
+The `NetBuffer` constructor takes in a `NetMessage`. This will determine the type of message being sent.
+
+Data can be written to `buffer` using the `NetBuffer::write<T>(value)` function, where `T` is the type of the data being written (`int`, `float`, `vec3`, etc...). Note that `T` must be some type where the data in memory is contiguous. So, `std::vector` cannot be used.
+
+So, we can write some basic data to the buffer:
+```c++
+buffer.write<std::string>("Hello, world!");
+buffer.write<int>(12345);
+buffer.write<float>(3.14);
+```
+
+## Actually Sending Data
+### To the Server
+Data can be sent from the client to the server using the `Network::send(NetBuffer&)` function. So, using the previous examples, we can send `buffer` using
+```c++
+Network::send(buffer);
+```
+
+### To a Client
+Sending data to a client/many clients is slightly different since the server has many connections, whereas the client only has one connection, to deal with. First, we need to get the correct `Connection` instance for that client. We can get all of the active connections in the `Network::connections` array. To send data to a specific connection, you can call the `Connection::send(NetBuffer&)` function.
+
+Here is an example where a message gets sent to everyone:
+```c++
+for (auto &connection : Network::connections) {
+    if (connection != nullptr) { // Make sure to check this!
+        connection->send(buffer);
+    }
+}
+```
+
+The `Network::broadcast(NetBuffer&)` function does this, so it can be used as a shortcut.
+
+## `Serializable`
+`Serializable` is an interface for objects that can be serialized into a `NetBuffer`. `Serializable` contains two public member functions:
+1. `serialize(NetBuffer &buffer)`: Writes some representation of the calling object to the end of the given buffer.
+2. `deserialize(NetBuffer &buffer)`: Reads the representation of the calling object from the beginning of the given buffer into the calling object.
+
+This is useful for structs that may contain data that cannot be written directly to a buffer correctly (like vectors).
+
+### Sending `Serializable` objects
+To send a `Serializable` object from the client to the server, the `Network::send(NetMessage message, Serializable &obj)` overload can be used which sends a message of type `message` containing the serialized data for `obj`.
+
+There is a similar overload for `Connection::send` and `Network::broadcast` on the server.
+
 # Network Namespace
 The `Network` namespace just holds functions and variables needed for networking.
 
