@@ -50,17 +50,44 @@ for (auto &connection : Network::connections) {
 
 The `Network::broadcast(NetBuffer&)` function does this, so it can be used as a shortcut.
 
-## `Serializable`
+# Receiving Data
+Usually, when data is sent from the client or server, the receiving end will want to do something with the data. Handlers, which are functions that take in a `Connection` pointer as the first parameter and `NetBuffer` reference as the second argument and return void, are set up to be called when messages with a certain type of `NetMessage` are received. The `Connection` pointer is the connection that sent the message and the `NetBuffer` contains the data that was sent.
+
+To get the data from a `NetBuffer`, the analagous `NetBuffer::read<T>()` function can be used where `T` is the type of thing being read. **Reads must be called in the same order as writes!**
+
+## On the Server
+The `Connection` class has a `on(NetMessage message, Connection::MessageHandler handler)` method which will make it so when a message is received by the connection with the same `NetMessage` type, `handler` will be called.
+
+So, to receive messages from the previous example, one would use:
+```c++
+// Assuming connection is some Connection*
+connection->on(NetMessage::TEST_MESSAGE, [](Connection *c, NetBuffer &buffer) {
+    auto theString = buffer.read<std::string>();
+    auto theInt = buffer.read<int>();
+    auto theFloat = buffer.read<float>();
+    std::cout << "theString = " << theString << std::endl;
+    std::cout << "theInt = " << theInt << std::endl;
+    std::cout << "theFloat = " << theFloat << std::endl;
+});
+```
+
+## On the Client
+The client has the function `Network::on(NetMessage, NetBuffer&)` which works similarly.
+
+# `Serializable`
 `Serializable` is an interface for objects that can be serialized into a `NetBuffer`. `Serializable` contains two public member functions:
 1. `serialize(NetBuffer &buffer)`: Writes some representation of the calling object to the end of the given buffer.
 2. `deserialize(NetBuffer &buffer)`: Reads the representation of the calling object from the beginning of the given buffer into the calling object.
 
 This is useful for structs that may contain data that cannot be written directly to a buffer correctly (like vectors).
 
-### Sending `Serializable` objects
+## Sending `Serializable` objects
 To send a `Serializable` object from the client to the server, the `Network::send(NetMessage message, Serializable &obj)` overload can be used which sends a message of type `message` containing the serialized data for `obj`.
 
 There is a similar overload for `Connection::send` and `Network::broadcast` on the server.
+
+## Receiving `Serializable` objects
+Suppose `MyObject` is a serializable object. If `MyObject` was serialized to a `NetBuffer`, it can be deserialized from the buffer by creating a new `MyObject` and calling `MyObject::deserialize(NetBuffer)`.
 
 # Network Namespace
 The `Network` namespace just holds functions and variables needed for networking.
