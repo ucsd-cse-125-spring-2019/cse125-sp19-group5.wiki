@@ -1,5 +1,5 @@
 # Creating Particle Emitters
-Particles can be created on the server by creating a new `ParticleEmitter` instance:
+Particles can be created on the **server** by creating a new `ParticleEmitter` instance:
 ```c++
 auto myParticles = new ParticleSystem();
 ```
