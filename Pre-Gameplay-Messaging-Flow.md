@@ -20,9 +20,9 @@ Client ->> Game Server: Ready Start
 > **Note:** The server is assumed to be running before the client makes a connection request.
 ## Three Phase Network Messaging
 - **Connection Request:** When the client program is started, the user will input the ip address to connect to the server. The connection request will be sent to the server and the server will respond with three messages: 
-   1. Client Id: used to identify the client uniquely
-   2. Game Objects: the basic objects it should have for viewing the game as a spectator
-   3. Menu Options: the current menu options the player can select. This includes team selection and later on player loadout. 
+   1.  Client Id: used to identify the client uniquely
+   2.  Game Objects: the basic objects it should have for viewing the game as a spectator
+   3.  Menu Options: the current menu options the player can select. This includes team selection and later on player loadout. 
  - **Menu Input**: Once the player has made their selections, the client program will send them over to the server for verification. This will ensure there are no conflicts between the different clients connected (two clients will not be able to select the same position for example). The server will respond in two ways:
    1. If the selection causes a conflict among the other selections the server has allowed, the server will respond with the updated Menu Options that the player can select from.
    2. If the selection can be accepted, the server will respond with a Menu Confirmed message. The server will also broadcast this Menu Confirmed message to all the other connected clients so they can record this update as well. 
