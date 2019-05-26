@@ -1,22 +1,7 @@
 # Menu Flow
 ### Network Messaging Diagram
-```mermaid
-sequenceDiagram
-Client ->> Game Server: Connection Request
-Game Server -->> Game Engine: Add New Player
-Game Engine -->> Game Server: Basic Game Objects
-Game Server ->> Client: Basic Game Objects
-Game Engine -->> Game Server: Menu Options
-Game Server ->> Client: Menu Options
-Client ->> Game Server: Menu Input
-Game Server -->> Game Engine: Menu Input
-Game Engine -->> Game Server: Menu Options
-Game Server ->> Client: Menu Options (Reject)
-Game Engine -->> Game Server: Menu Confirmed
-Game Server ->> Client: (Id, Menu Confirmed)
-Client -->> Client: Remove Menu
-Client ->> Game Server: Ready Start 
-```
+
+
 > **Note:** The server is assumed to be running before the client makes a connection request.
 ## Three Phase Network Messaging
 - **Connection Request:** When the client program is started, the user will input the ip address to connect to the server. The connection request will be sent to the server and the server will respond with three messages: 
