@@ -1,7 +1,7 @@
 # Menu Flow
 ### Network Messaging Diagram
 
-![Network Messaging Diagram](Network Flow.png)
+![Network Messaging Diagram](https://raw.githubusercontent.com/ucsd-cse-125-spring-2019/cse125-sp19-group5/master/Network%20Flow.png)
 
 > **Note:** The server is assumed to be running before the client makes a connection request.
 ## Three Phase Network Messaging
