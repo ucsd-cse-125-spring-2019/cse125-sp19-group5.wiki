@@ -1,6 +1,7 @@
 # Menu Flow
 ### Network Messaging Diagram
 
+![Network Messaging Diagram](Network Flow.png)
 
 > **Note:** The server is assumed to be running before the client makes a connection request.
 ## Three Phase Network Messaging
